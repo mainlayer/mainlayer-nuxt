@@ -16,11 +16,13 @@ pnpm add @mainlayer/nuxt
 yarn add @mainlayer/nuxt
 ```
 
----
+> **Note**: `@mainlayer/nuxt` is an official integration for Nuxt 3+. Older Nuxt 2 projects should use a custom integration.
 
 ## Setup
 
-Add the module to `nuxt.config.ts`:
+### 1. Configure the module
+
+Add to `nuxt.config.ts`:
 
 ```typescript
 // nuxt.config.ts
@@ -28,23 +30,28 @@ export default defineNuxtConfig({
   modules: ['@mainlayer/nuxt'],
 
   mainlayer: {
-    // Recommended: set via environment variable (never commit your key)
+    // Optional: set via environment variable (recommended)
     // apiKey: process.env.MAINLAYER_API_KEY,
 
-    // Optional default resource ID used when none is passed to composables
-    resourceId: 'your-resource-id',
+    // Optional: default resource ID for composables
+    resourceId: 'your-default-resource-id',
+
+    // Optional: override the API base URL (default: https://api.mainlayer.fr)
+    baseUrl: process.env.MAINLAYER_BASE_URL,
   },
 })
 ```
 
-Set your API key as an environment variable:
+### 2. Set environment variables
+
+Create `.env.local` (never commit to version control):
 
 ```bash
-# .env (never commit this file)
+# .env.local
 MAINLAYER_API_KEY=ml_live_your_key_here
 ```
 
-The module reads `MAINLAYER_API_KEY` automatically — no extra configuration required.
+The module automatically reads `MAINLAYER_API_KEY` and `MAINLAYER_RESOURCE_ID` from your environment.
 
 ---
 
@@ -52,73 +59,139 @@ The module reads `MAINLAYER_API_KEY` automatically — no extra configuration re
 
 ### `useMainlayer()`
 
-Provides direct access to the Mainlayer payment methods.
+Low-level composable for direct API access. Use this for custom payment flows.
 
 ```vue
 <script setup lang="ts">
+import { useMainlayer } from '@mainlayer/nuxt'
+
 const { pay, checkAccess, discover } = useMainlayer()
 
 // Initiate a payment
-const result = await pay('your-resource-id')
-if (result.success) {
-  console.log('Payment ID:', result.paymentId)
+const handlePayment = async () => {
+  try {
+    const result = await pay('your-resource-id')
+    if (result.success) {
+      console.log('Payment successful! ID:', result.paymentId)
+      // Navigate user or unlock content here
+    }
+  } catch (error) {
+    console.error('Payment failed:', error.message)
+  }
 }
 
 // Check if the current user has access
-const { hasAccess } = await checkAccess('your-resource-id')
-if (!hasAccess) {
-  await pay('your-resource-id')
+const checkUserAccess = async () => {
+  const { hasAccess, expiresAt } = await checkAccess('your-resource-id')
+  if (hasAccess) {
+    console.log(`Access granted until ${expiresAt}`)
+  }
 }
 
 // List available resources
-const { resources } = await discover()
-resources.forEach(r => console.log(r.name, r.price))
+const listResources = async () => {
+  const { resources, total } = await discover()
+  console.log(`Found ${total} resources available`)
+}
 </script>
+
+<template>
+  <button @click="handlePayment">Unlock Premium</button>
+</template>
 ```
 
 #### Methods
 
 | Method | Signature | Description |
 |---|---|---|
-| `pay` | `(resourceId: string) => Promise<PaymentResult>` | Initiate a payment for a resource. |
-| `checkAccess` | `(resourceId: string) => Promise<AccessResult>` | Check whether the current session has access. |
-| `discover` | `() => Promise<DiscoverResult>` | List all available resources from your Mainlayer account. |
+| `pay` | `(resourceId: string) => Promise<PaymentResult>` | Initiate a payment for a resource. Resolves after payment succeeds. |
+| `checkAccess` | `(resourceId: string) => Promise<AccessResult>` | Check whether the current session has active access. |
+| `discover` | `() => Promise<DiscoverResult>` | List all available resources from the authenticated Mainlayer account. |
 
 ---
 
 ### `useEntitlement(resourceId)`
 
-Reactive composable that automatically checks access on mount and exposes a `pay` method. The recommended approach for paywall pages.
+Recommended for paywall pages. Automatically checks access on mount and provides reactive state.
 
 ```vue
 <script setup lang="ts">
-const { hasAccess, loading, error, pay, refresh } = useEntitlement('your-resource-id')
+import { useEntitlement } from '@mainlayer/nuxt'
+
+const { hasAccess, loading, error, pay, refresh } = useEntitlement('premium-feature-123')
+
+// Manually refresh access status
+const handleRefresh = async () => {
+  await refresh()
+}
+
+// Initiate payment (auto-refreshes access status)
+const handlePayment = async () => {
+  try {
+    const result = await pay()
+    if (result.success) {
+      // Access automatically re-checked; hasAccess will update reactively
+      console.log('Payment successful!')
+    }
+  } catch (err) {
+    console.error('Payment failed:', err.message)
+  }
+}
 </script>
 
 <template>
-  <div v-if="loading">Checking access...</div>
-
-  <div v-else-if="hasAccess">
-    <h1>Welcome! You have access.</h1>
-    <!-- Your premium content here -->
+  <!-- Loading state -->
+  <div v-if="loading" class="flex items-center gap-2">
+    <div class="spinner" />
+    Checking your access...
   </div>
 
-  <div v-else>
-    <p>This content requires a Mainlayer entitlement.</p>
-    <button @click="pay">Unlock Access</button>
+  <!-- Access granted -->
+  <div v-else-if="hasAccess" class="premium-content">
+    <h1>Premium Content</h1>
+    <p>Welcome! You have full access to this feature.</p>
+    <button @click="handleRefresh">Refresh Access Status</button>
+  </div>
+
+  <!-- Access denied -->
+  <div v-else class="paywall">
+    <h2>Unlock Premium Content</h2>
+    <p v-if="error" class="error">{{ error.message }}</p>
+    <button @click="handlePayment" :disabled="loading">Unlock for $4.99</button>
   </div>
 </template>
+
+<style scoped>
+.premium-content {
+  padding: 2rem;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  border-radius: 8px;
+  color: white;
+}
+
+.paywall {
+  padding: 2rem;
+  border: 2px solid #ddd;
+  border-radius: 8px;
+  text-align: center;
+}
+
+.error {
+  color: #dc2626;
+  margin-top: 1rem;
+}
+</style>
 ```
 
 #### Return value
 
 | Property | Type | Description |
 |---|---|---|
-| `hasAccess` | `Readonly<Ref<boolean>>` | Whether the user currently has access. |
-| `loading` | `Readonly<Ref<boolean>>` | True while checking access or processing payment. |
-| `error` | `Readonly<Ref<Error \| null>>` | Any error from the last access check. |
-| `pay` | `() => Promise<PaymentResult>` | Initiate payment, then re-verify access automatically. |
-| `refresh` | `() => Promise<void>` | Re-run the access check manually. |
+| `hasAccess` | `Readonly<Ref<boolean>>` | Whether the user currently has access. Updates automatically after payment. |
+| `loading` | `Readonly<Ref<boolean>>` | True while checking access or processing payment. Use to show spinners. |
+| `error` | `Readonly<Ref<Error \| null>>` | Any error from the last operation. `null` if successful. |
+| `pay` | `() => Promise<PaymentResult>` | Initiate payment. Auto-refreshes `hasAccess` on success. |
+| `refresh` | `() => Promise<void>` | Manually re-check access status (useful for polling or refresh buttons). |
 
 ---
 
