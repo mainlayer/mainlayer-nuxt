@@ -65,7 +65,7 @@ export default defineEventHandler(async (event) => {
   }
 
   const apiKey = mainlayerConfig?.apiKey
-  const baseUrl = mainlayerConfig?.baseUrl || 'https://api.mainlayer.xyz'
+  const baseUrl = mainlayerConfig?.baseUrl || 'https://api.mainlayer.fr'
 
   if (!apiKey) {
     // Cannot validate without an API key — let the request through and

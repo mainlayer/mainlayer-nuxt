@@ -17,7 +17,7 @@ export interface ModuleOptions {
   resourceId?: string
   /**
    * Base URL for the Mainlayer API.
-   * @default 'https://api.mainlayer.xyz'
+   * @default 'https://api.mainlayer.fr'
    */
   baseUrl?: string
 }
@@ -54,7 +54,7 @@ export default defineNuxtModule<ModuleOptions>({
   },
 
   defaults: {
-    baseUrl: 'https://api.mainlayer.xyz',
+    baseUrl: 'https://api.mainlayer.fr',
   },
 
   setup(options, nuxt) {
@@ -63,7 +63,7 @@ export default defineNuxtModule<ModuleOptions>({
     // Merge options with environment variables (env vars take priority)
     const apiKey = process.env.MAINLAYER_API_KEY || options.apiKey || ''
     const resourceId = process.env.MAINLAYER_RESOURCE_ID || options.resourceId || ''
-    const baseUrl = process.env.MAINLAYER_BASE_URL || options.baseUrl || 'https://api.mainlayer.xyz'
+    const baseUrl = process.env.MAINLAYER_BASE_URL || options.baseUrl || 'https://api.mainlayer.fr'
 
     // Private runtime config (server-side only)
     nuxt.options.runtimeConfig.mainlayer = {

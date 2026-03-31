@@ -20,7 +20,7 @@ const mockClient = {
     resources: [{ id: 'res_001', name: 'Test Resource', price: 999, currency: 'USD' }],
     total: 1,
   }),
-  baseUrl: 'https://api.mainlayer.xyz',
+  baseUrl: 'https://api.mainlayer.fr',
 }
 
 export function useNuxtApp() {
@@ -33,14 +33,14 @@ export function useRuntimeConfig() {
   return {
     public: {
       mainlayer: {
-        baseUrl: 'https://api.mainlayer.xyz',
+        baseUrl: 'https://api.mainlayer.fr',
         resourceId: '',
       },
     },
     mainlayer: {
       apiKey: 'test_api_key',
       resourceId: '',
-      baseUrl: 'https://api.mainlayer.xyz',
+      baseUrl: 'https://api.mainlayer.fr',
     },
   }
 }

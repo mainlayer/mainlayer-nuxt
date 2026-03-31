@@ -123,7 +123,7 @@ async function handlePay() {
         </button>
 
         <p class="paywall-note">
-          Powered by <a href="https://mainlayer.xyz" target="_blank" rel="noopener">Mainlayer</a>.
+          Powered by <a href="https://mainlayer.fr" target="_blank" rel="noopener">Mainlayer</a>.
           Secure payment processing.
         </p>
       </div>

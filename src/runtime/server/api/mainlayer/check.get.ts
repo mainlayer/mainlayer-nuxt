@@ -43,7 +43,7 @@ export default defineEventHandler(
     }
 
     const apiKey = mainlayerConfig?.apiKey
-    const baseUrl = mainlayerConfig?.baseUrl || 'https://api.mainlayer.xyz'
+    const baseUrl = mainlayerConfig?.baseUrl || 'https://api.mainlayer.fr'
 
     if (!apiKey) {
       throw createError({

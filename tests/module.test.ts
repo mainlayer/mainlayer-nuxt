@@ -24,7 +24,7 @@ function buildMockClient(overrides: Partial<{
       resources: [{ id: 'res_001', name: 'Test Resource', price: 999, currency: 'USD' }],
       total: 1,
     }),
-    baseUrl: 'https://api.mainlayer.xyz',
+    baseUrl: 'https://api.mainlayer.fr',
   }
 }
 
@@ -97,7 +97,7 @@ describe('useMainlayer', () => {
   vi.mock('#app', () => ({
     useNuxtApp: () => mockNuxtApp,
     useRuntimeConfig: () => ({
-      public: { mainlayer: { baseUrl: 'https://api.mainlayer.xyz', resourceId: '' } },
+      public: { mainlayer: { baseUrl: 'https://api.mainlayer.fr', resourceId: '' } },
     }),
     defineNuxtPlugin: (fn: unknown) => fn,
   }))
@@ -156,7 +156,7 @@ describe('useMainlayer', () => {
     const { useMainlayer } = await import('../src/runtime/composables/useMainlayer')
     const { baseUrl } = useMainlayer()
 
-    expect(baseUrl).toBe('https://api.mainlayer.xyz')
+    expect(baseUrl).toBe('https://api.mainlayer.fr')
   })
 })
 

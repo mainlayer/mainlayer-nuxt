@@ -1,6 +1,6 @@
 # @mainlayer/nuxt
 
-Official [Nuxt.js](https://nuxt.com) module for [Mainlayer](https://mainlayer.xyz) — payment infrastructure for the modern web.
+Official [Nuxt.js](https://nuxt.com) module for [Mainlayer](https://mainlayer.fr) — payment infrastructure for the modern web.
 
 Accept payments and enforce paywalls in your Nuxt 3 application with a single composable. API keys stay server-side, access checks are reactive, and server routes are registered automatically.
 
@@ -219,7 +219,7 @@ If the token is absent or invalid, the middleware returns `402 Payment Required`
 |---|---|---|---|
 | `apiKey` | `string` | `process.env.MAINLAYER_API_KEY` | Your Mainlayer API key (server-only). |
 | `resourceId` | `string` | `process.env.MAINLAYER_RESOURCE_ID` | Default resource ID. |
-| `baseUrl` | `string` | `https://api.mainlayer.xyz` | Override the Mainlayer API base URL. |
+| `baseUrl` | `string` | `https://api.mainlayer.fr` | Override the Mainlayer API base URL. |
 
 Environment variables always take precedence over `nuxt.config.ts` values.
 
@@ -295,4 +295,4 @@ MIT — see [LICENSE](./LICENSE) for details.
 
 ---
 
-Built with [Mainlayer](https://mainlayer.xyz) — payment infrastructure for the modern web.
+Built with [Mainlayer](https://mainlayer.fr) — payment infrastructure for the modern web.

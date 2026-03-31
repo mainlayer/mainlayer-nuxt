@@ -9,7 +9,7 @@ export default defineNuxtPlugin(() => {
   const config = useRuntimeConfig()
   const publicConfig = config.public.mainlayer as { resourceId: string; baseUrl: string }
 
-  const baseUrl = publicConfig?.baseUrl || 'https://api.mainlayer.xyz'
+  const baseUrl = publicConfig?.baseUrl || 'https://api.mainlayer.fr'
 
   /**
    * Make an authenticated request through the Nuxt server routes,

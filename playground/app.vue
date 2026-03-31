@@ -18,7 +18,7 @@
     </main>
 
     <footer class="app-footer">
-      <p>Powered by <a href="https://mainlayer.xyz" target="_blank" rel="noopener">Mainlayer</a> — payment infrastructure for the modern web.</p>
+      <p>Powered by <a href="https://mainlayer.fr" target="_blank" rel="noopener">Mainlayer</a> — payment infrastructure for the modern web.</p>
     </footer>
   </div>
 </template>
